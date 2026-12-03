@@ -31,7 +31,6 @@ reverse-engineer-anything	upstream	https://www.npmjs.com/package/rea-agents
 shaders	upstream	https://github.com/shader-effects-inc/shaders
 india-equity-copilot	local	agent-toolkit
 cross-provider-delegation	local	agent-toolkit
-monid	upstream	https://monid.ai/SKILL.md
 babysit-pr	adapted	https://github.com/t3dotgg/tstack
 unslop	adapted	https://github.com/chhoumann/t3-pstack
 council	adapted	https://github.com/t3dotgg/tstack
