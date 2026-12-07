@@ -184,3 +184,6 @@
 .gemini/config/skills	watch
 .gemini/config/skills	web-design-guidelines
 .gemini/config/skills	xcode-project
+.claude/skills	extract-taste
+.config/opencode/skills	extract-taste
+.gemini/config/skills	extract-taste
