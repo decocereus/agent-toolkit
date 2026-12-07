@@ -7,10 +7,12 @@ usage() {
 Usage:
   add-skill.sh install <skill-dir> <source-type> <source>
       Copy a reviewed skill into this checkout and register it for Claude Code,
-      Codex, and OpenCode. Source type is upstream, adapted, or local.
+      Codex, OpenCode, and Antigravity. Source type is upstream, adapted, or
+      local.
   add-skill.sh verify <name>
       Check that this machine's links point at this checkout and that each
-      app's own loader lists the skill. Exits non-zero on any failure.
+      app's own loader lists the skill. Exits non-zero on any failure. The
+      Antigravity loader check is skipped on a machine without agy.
 EOF
 }
 
@@ -21,6 +23,7 @@ die() {
 
 repo_root=$(cd -P "$(dirname "$0")" && cd ../.. && pwd)
 failures=0
+skipped=''
 
 frontmatter_field() {
   awk -v key="$2:" '
@@ -63,6 +66,7 @@ install_skill() {
 
   append_row "$repo_root/config/app-skill-links.tsv" "$(printf '.claude/skills\t%s' "$name")"
   append_row "$repo_root/config/app-skill-links.tsv" "$(printf '.config/opencode/skills\t%s' "$name")"
+  append_row "$repo_root/config/app-skill-links.tsv" "$(printf '.gemini/config/skills\t%s' "$name")"
   append_row "$repo_root/config/skill-sources.tsv" "$(printf '%s\t%s\t%s' "$name" "$source_type" "$source")"
 
   printf 'installed %s into %s\n' "$name" "$repo_root"
@@ -70,8 +74,12 @@ install_skill() {
 
 report() {
   local status=$1 app=$2 detail=$3
-  printf '%-4s %-8s %s\n' "$status" "$app" "$detail"
-  [ "$status" = ok ] || failures=$((failures + 1))
+  printf '%-4s %-11s %s\n' "$status" "$app" "$detail"
+  case "$status" in
+    ok) ;;
+    skip) skipped="$skipped $app" ;;
+    *) failures=$((failures + 1)) ;;
+  esac
 }
 
 check_link() {
@@ -123,10 +131,22 @@ opencode_lists() {
   return "$found"
 }
 
+# Print mode answers /skills from the loader itself, one "name<TAB>description"
+# line per skill, without starting a model turn.
+agy_lists() {
+  local list
+  list=$( (cd "$repo_root" && agy --print-timeout 60s --print='/skills' </dev/null 2>/dev/null) || true)
+  grep -q "^$1"$'\t' <<<"$list"
+}
+
 check_loader() {
-  local app=$1 command=$2 name=$3
+  local app=$1 command=$2 name=$3 required=${4:-required}
   if ! command -v "$command" >/dev/null; then
-    report FAIL "$app" "loader check skipped, $command is not installed"
+    if [ "$required" = optional ]; then
+      report skip "$app" "$command is not installed on this machine"
+    else
+      report FAIL "$app" "loader check skipped, $command is not installed"
+    fi
   elif "${command}_lists" "$name"; then
     report ok "$app" "loader lists $name"
   else
@@ -143,13 +163,19 @@ verify_skill() {
   check_link claude "$HOME/.claude/skills/$name" "$expected"
   check_link codex "${CODEX_HOME:-$HOME/.codex}/skills/$name" "$expected"
   check_link opencode "$HOME/.config/opencode/skills/$name" "$expected"
+  check_link antigravity "$HOME/.gemini/config/skills/$name" "$expected"
 
   check_loader claude claude "$name"
   check_loader codex codex "$name"
   check_loader opencode opencode "$name"
+  check_loader antigravity agy "$name" optional
 
   [ "$failures" -eq 0 ] || die "$failures check(s) failed for $name"
-  printf '%s is available in Claude Code, Codex, and OpenCode\n' "$name"
+  if [ -n "$skipped" ]; then
+    printf '%s is available in Claude Code, Codex, and OpenCode; linked for Antigravity, which is not installed here\n' "$name"
+  else
+    printf '%s is available in Claude Code, Codex, OpenCode, and Antigravity\n' "$name"
+  fi
 }
 
 case "${1:-}" in

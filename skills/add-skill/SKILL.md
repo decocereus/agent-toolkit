@@ -1,6 +1,6 @@
 ---
 name: add-skill
-description: Add a skill to agent-toolkit from a GitHub URL, a local folder, or a new draft, land it on main, sync every machine, and confirm Claude Code, Codex, and OpenCode load it. Use when the user asks to add, install, set up, or vendor a skill, or to get a skill onto their machines or vimaan. Not for plugin skills or for skills that have their own installer.
+description: Add a skill to agent-toolkit from a GitHub URL, a local folder, or a new draft, land it on main, sync every machine, and confirm Claude Code, Codex, OpenCode, and Antigravity load it. Use when the user asks to add, install, set up, or vendor a skill, or to get a skill onto their machines or vimaan. Not for plugin skills or for skills that have their own installer.
 ---
 
 # Add skill
@@ -77,8 +77,8 @@ Never reset, stash, or force anything on a machine. Report a dirty tree or a fai
 
 ### 5. Report
 
-Give one line per machine with the result for Claude Code, Codex, and OpenCode. For a machine you could not reach, say it is not synced and give the commands from step 4.
+Give one line per machine with the result for Claude Code, Codex, OpenCode, and Antigravity. Antigravity is the `agy` CLI, which reads `~/.gemini/config/skills`. On a machine without `agy`, verify prints `skip` for its loader and still passes, so report that machine as linked but not loaded. For a machine you could not reach, say it is not synced and give the commands from step 4.
 
-Tell the user that a running session keeps its old skill list. New Claude Code and OpenCode sessions pick up the skill, and Codex needs a restart.
+Tell the user that a running session keeps its old skill list. New Claude Code, OpenCode, and Antigravity sessions pick up the skill, and Codex needs a restart.
 
 Delete the temp clone.

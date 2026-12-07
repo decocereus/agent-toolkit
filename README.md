@@ -7,7 +7,7 @@ agent-toolkit/
 ├── skills/                     every skill this repo owns, one folder each
 ├── config/
 │   ├── AGENTS.md               global instructions, used by Claude and Codex
-│   ├── app-skill-links.tsv     which skills link into Claude, OpenCode, Cursor, Gemini
+│   ├── app-skill-links.tsv     which skills link into Claude, OpenCode, Cursor, Gemini, Antigravity
 │   ├── skill-sources.tsv       where each skill came from
 │   ├── external-skills.tsv     skills installed by their own installers, not stored here
 │   └── codex/                  a snapshot of the Codex plugin list, not read by any script
@@ -42,7 +42,7 @@ Codex, add a row to `config/app-skill-links.tsv` first. Record its origin in
 
 The `add-skill` skill does all of this end to end. It takes a GitHub URL, a local
 folder, or a new draft, lands it on `main`, syncs every machine, and confirms that
-Claude Code, Codex, and OpenCode load it.
+Claude Code, Codex, OpenCode, and Antigravity load it.
 
 To adopt a skill already installed in `~/.codex/skills`, run:
 
